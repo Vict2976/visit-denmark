@@ -122,7 +122,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Scripts />
-        <script src="https://dev.runeva.ai/eval-bot.js" data-eval-key="evalpk_cYoaAdgaC6GL-x5CoRTol-lY6s-FY8ux" data-eval-endpoint="https://dev.runeva.ai" defer></script>
+        <script src="https://dev.runeva.ai/eval-bot.js" data-eval-key="evalpk_yIlUcoaSuxVpY973oAV1R-Y09rY8g5xZ" data-eval-endpoint="https://dev.runeva.ai" defer></script>
       </body>
     </html>
   );
