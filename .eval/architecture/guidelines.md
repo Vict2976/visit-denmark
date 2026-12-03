@@ -2,7 +2,7 @@
 
 Conventions backed by **≥2** real, verbatim code examples. Anything with fewer is omitted below.
 
-## Tooling configuration files (Drizzle, ESLint, Vite, Vitest) should be a single `export default` of the tool's own `defineConfig`/`config` helper so settings stay typed and discoverable.
+## Keep toolchain configuration in dedicated files that default-export the relevant configuration object.
 
 - `drizzle.config.ts`:
 
@@ -28,71 +28,7 @@ Conventions backed by **≥2** real, verbatim code examples. Anything with fewer
   export default defineConfig({
   ```
 
-## When wrapping a Radix primitive that needs no custom styling, alias the primitive directly to a `const` (e.g. `Root`, `Trigger`) and export it rather than creating a wrapper component.
-
-- `src/components/ui/accordion.tsx`:
-
-  ```
-  const Accordion = AccordionPrimitive.Root;
-  ```
-
-- `src/components/ui/alert-dialog.tsx`:
-
-  ```
-  const AlertDialog = AlertDialogPrimitive.Root;
-  ```
-
-- `src/components/ui/alert-dialog.tsx`:
-
-  ```
-  const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
-  ```
-
-- `src/components/ui/aspect-ratio.tsx`:
-
-  ```
-  const AspectRatio = AspectRatioPrimitive.Root;
-  ```
-
-## Styled UI primitives in `src/components/ui` should use `React.forwardRef` with explicit element and `ComponentPropsWithoutRef` generics so refs and native props pass through.
-
-- `src/components/ui/accordion.tsx`:
-
-  ```
-  const AccordionItem = React.forwardRef<
-  ```
-
-- `src/components/ui/alert.tsx`:
-
-  ```
-  const Alert = React.forwardRef<
-  ```
-
-- `src/components/ui/avatar.tsx`:
-
-  ```
-  const Avatar = React.forwardRef<
-  ```
-
-- `src/components/ui/avatar.tsx`:
-
-  ```
-  const AvatarImage = React.forwardRef<
-  ```
-
-- `src/components/ui/breadcrumb.tsx`:
-
-  ```
-  const Breadcrumb = React.forwardRef<
-  ```
-
-- `src/components/ui/breadcrumb.tsx`:
-
-  ```
-  const BreadcrumbList = React.forwardRef<HTMLOListElement, React.ComponentPropsWithoutRef<"ol">>(
-  ```
-
-## Define visual variants for UI primitives with `cva(...)` in a module-level `*Variants` constant and derive the component's props from it.
+## Build styled UI variants with class-variance-authority (CVA) where components offer variant-based styling.
 
 - `src/components/ui/alert.tsx`:
 
@@ -112,7 +48,7 @@ Conventions backed by **≥2** real, verbatim code examples. Anything with fewer
   const buttonGroupVariants = cva(
   ```
 
-## AI element components should export a named `*Props` type derived from the underlying element/component props and accept `{ className, ...props }` so callers can extend styling and forward attributes.
+## Define UI component props from the relevant component or HTML props, and pass through className and remaining props when composing components.
 
 - `src/components/ai-elements/conversation.tsx`:
 
@@ -138,45 +74,39 @@ Conventions backed by **≥2** real, verbatim code examples. Anything with fewer
   export const Message = ({ className, from, ...props }: MessageProps) => (
   ```
 
-## Application-level components (header, footer, hero, CTA) are plain named `function` exports taking a dedicated props interface or inline typed object, not forwardRef wrappers.
+## Wrap and expose UI primitives as composable component exports, using direct primitive aliases where appropriate.
 
-- `src/components/chat-cta.tsx`:
-
-  ```
-  export function ChatCta({ question }: { question?: string }) {
-  ```
-
-- `src/components/page-hero.tsx`:
+- `src/components/ui/accordion.tsx`:
 
   ```
-  interface PageHeroProps {
+  const Accordion = AccordionPrimitive.Root;
   ```
 
-- `src/components/page-hero.tsx`:
+- `src/components/ui/alert-dialog.tsx`:
 
   ```
-  export function PageHero({ eyebrow, title, intro, image, children }: PageHeroProps) {
+  const AlertDialog = AlertDialogPrimitive.Root;
   ```
 
-- `src/components/site-footer.tsx`:
+- `src/components/ui/alert-dialog.tsx`:
 
   ```
-  export function SiteFooter() {
+  const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
   ```
 
-- `src/components/site-header.tsx`:
+- `src/components/ui/aspect-ratio.tsx`:
 
   ```
-  export function SiteHeader() {
+  const AspectRatio = AspectRatioPrimitive.Root;
   ```
 
-- `src/components/ui/button-group.tsx`:
+- `src/components/ui/aspect-ratio.tsx`:
 
   ```
-  function ButtonGroup({
+  export { AspectRatio };
   ```
 
-## Compose cross-cutting server concerns (CSRF, auth, error normalization) as separate TanStack Start middleware constants and register them on the start instance rather than inlining logic in handlers.
+## Use server middleware for cross-cutting request concerns such as error handling and CSRF protection.
 
 - `src/start.ts`:
 
@@ -188,50 +118,4 @@ Conventions backed by **≥2** real, verbatim code examples. Anything with fewer
 
   ```
   const csrfMiddleware = createCsrfMiddleware({
-  ```
-
-## Server-entry and helper code should declare explicit `type` aliases and typed async function signatures (returning `Promise<T>`) instead of relying on inference for module boundaries.
-
-- `src/server.ts`:
-
-  ```
-  type ServerEntry = {
-  ```
-
-- `src/server.ts`:
-
-  ```
-  async function getServerEntry(): Promise<ServerEntry> {
-  ```
-
-- `src/components/ai-elements/prompt-input.tsx`:
-
-  ```
-  const convertBlobUrlToDataUrl = async (url: string): Promise<string | null> => {
-  ```
-
-- `src/components/ai-elements/shimmer.tsx`:
-
-  ```
-  type MotionHTMLProps = MotionProps & Record<string, unknown>;
-  ```
-
-## Keep module-level singletons (QueryClient, caches, navigation arrays) as top-level `const` declarations outside component bodies so they are created once per module.
-
-- `src/router.tsx`:
-
-  ```
-  const queryClient = new QueryClient();
-  ```
-
-- `src/components/ai-elements/shimmer.tsx`:
-
-  ```
-  const motionComponentCache = new Map<
-  ```
-
-- `src/components/site-header.tsx`:
-
-  ```
-  const nav = [
   ```
